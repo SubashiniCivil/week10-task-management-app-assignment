@@ -1,33 +1,35 @@
 const jwt = require("jsonwebtoken");
 
+// Protect routes (JWT validation)
 const protect = (req, res, next) => {
-  let token;
-
   if (
     req.headers.authorization &&
     req.headers.authorization.startsWith("Bearer")
   ) {
-    token = req.headers.authorization.split(" ")[1];
-  }
+    try {
+      const token = req.headers.authorization.split(" ")[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-  if (!token) {
-    return res.status(401).json({ message: "Not authorized, no token" });
-  }
-
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // contains id & role
-    next();
-  } catch (error) {
-    res.status(401).json({ message: "Not authorized, token failed" });
+      req.user = decoded;
+      next();
+    } catch (error) {
+      res.status(401);
+      return next(new Error("Token is invalid or expired"));
+    }
+  } else {
+    res.status(401);
+    return next(new Error("Not authorized, no token"));
   }
 };
 
+// Admin-only access
 const adminOnly = (req, res, next) => {
-  if (req.user.role !== "admin") {
-    return res.status(403).json({ message: "Admin access only" });
+  if (req.user && req.user.role === "admin") {
+    next();
+  } else {
+    res.status(403);
+    return next(new Error("Admin access only"));
   }
-  next();
 };
 
 module.exports = { protect, adminOnly };

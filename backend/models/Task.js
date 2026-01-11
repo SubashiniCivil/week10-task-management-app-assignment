@@ -9,11 +9,12 @@ const taskSchema = new mongoose.Schema(
     description: {
       type: String,
     },
-    status: {
+      status: {
       type: String,
-      enum: ["pending", "completed"],
+      enum: ["pending", "in-progress", "completed"],
       default: "pending",
     },
+
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

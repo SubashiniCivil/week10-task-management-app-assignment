@@ -101,17 +101,88 @@ All CRUD operations are fully connected between frontend and backend.
 
      Admin User
          Email: admin@test.com
-         Password: admin123
+         Password: admin123 
 
-📸 Screenshots Included
 
-        Login Page
+Task Management App – (Advanced Features & Security)
 
-        User Dashboard
+This phase enhances the application to behave correctly in real-world scenarios by adding advanced workflows, strict validation, security best practices, and centralized error handling.
 
-        Admin Dashboard
+✅ Status-Based Workflow
 
-        Task CRUD Operations
+Added a status field to tasks with valid states:
+
+        pending
+
+        in-progress
+
+        completed
+
+Tasks are created with a default pending status.
+
+Implemented a dedicated API to update task status.
+
+Displayed task status clearly on the UI using color-coded badges.
+
+Status can be updated dynamically from the dashboard.
+
+🔐 Ownership & Role-Based Access Control
+
+Implemented strict ownership rules:
+
+        Admin users can view, update, and delete all tasks.
+
+        Normal users can access only their own tasks.
+
+        Backend enforces authorization checks for update and delete operations.
+
+       Unauthorized actions return proper error messages (403 Forbidden).
+
+🧪 Backend Validation
+
+Added validation for create and update APIs:
+
+        Required fields validation
+
+        Minimum length constraints
+
+        MongoDB ObjectId validation
+
+        Invalid data is rejected before reaching the database.
+
+        Meaningful validation error messages are returned to the client.
+
+🧠 Centralized Error Handling
+
+        Implemented a centralized error-handling middleware.
+
+        All API errors return:
+
+        Proper HTTP status codes
+
+        Clear, consistent error messages
+
+        Prevents server crashes caused by unhandled errors.
+
+        Frontend gracefully displays backend validation and authorization errors.
+
+🛡️ Security Enhancements
+
+Added Helmet to secure HTTP headers.
+
+Implemented API rate limiting to prevent abuse and brute-force attacks.
+
+All sensitive routes are protected using JWT authentication.
+
+        Handles:
+
+        Missing tokens
+
+        Invalid tokens
+
+        Expired tokens
+
+Secure error responses are returned for authentication failures.
 
 
 

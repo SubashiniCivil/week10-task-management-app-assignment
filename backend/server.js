@@ -1,4 +1,11 @@
 const { protect, adminOnly } = require("./middleware/authMiddleware");
+const rateLimit = require("express-rate-limit");
+
+const helmet = require("helmet");
+
+const { errorHandler } = require("./middleware/errorMiddleware");
+
+
 const taskRoutes = require("./routes/taskRoutes");
 
 const express = require("express");
@@ -18,7 +25,23 @@ mongoose
   .then(() => console.log("MongoDB connected"))
   .catch((err) => console.log(err));
 
+app.use(helmet());
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per window
+  message: {
+    message: "Too many requests. Please try again later.",
+  },
+});
+
+app.use("/api", apiLimiter);
+
 app.use("/api/auth", authRoutes);
+
+app.use(errorHandler);
+
+
 
 app.get("/", (req, res) => {
   res.send("Task Management API running");

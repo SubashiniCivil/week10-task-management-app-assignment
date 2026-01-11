@@ -35,7 +35,7 @@ export const fetchTasks = async () => {
 };
 
 
-export const createTask = async (title, description) => {
+export const createTask = async (task) => {
   const token = localStorage.getItem("token");
 
   const response = await fetch("http://localhost:5000/api/tasks", {
@@ -44,10 +44,17 @@ export const createTask = async (title, description) => {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ title, description }),
+    body: JSON.stringify(task),
   });
 
-  const data = await response.json();
+  const text = await response.text(); // 👈 read as text first
+
+  let data;
+  try {
+    data = JSON.parse(text); // 👈 try converting to JSON
+  } catch {
+    throw new Error("Server error. Please try again.");
+  }
 
   if (!response.ok) {
     throw new Error(data.message || "Failed to create task");
@@ -56,22 +63,6 @@ export const createTask = async (title, description) => {
   return data;
 };
 
-export const updateTaskStatus = async (id, status) => {
-  const token = localStorage.getItem("token");
-
-  const response = await fetch(`http://localhost:5000/api/tasks/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ status }),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to update task");
-  }
-};
 
 export const deleteTask = async (id) => {
   const token = localStorage.getItem("token");
@@ -86,4 +77,28 @@ export const deleteTask = async (id) => {
   if (!response.ok) {
     throw new Error("Failed to delete task");
   }
+};
+
+export const updateTaskStatus = async (taskId, status) => {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(
+    `http://localhost:5000/api/tasks/${taskId}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ status }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to update status");
+  }
+
+  return data;
 };

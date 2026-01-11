@@ -28,16 +28,17 @@ function Dashboard() {
   };
 
   const handleAddTask = async () => {
-    if (!title) {
-      setError("Title is required");
-      return;
-    }
-
-    await createTask(title, description);
+  try {
+    await createTask({ title, description });
     setTitle("");
     setDescription("");
+    setError(""); 
     loadTasks();
-  };
+  } catch (err) {
+    setError(err.message); // show backend message
+  }
+};
+
 
   const toggleStatus = async (task) => {
     const newStatus =
@@ -64,7 +65,8 @@ function Dashboard() {
       </header>
 
       <div className="task-form">
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error-text">{error}</p>}
+
         <input
           type="text"
           placeholder="Task title"
@@ -79,7 +81,7 @@ function Dashboard() {
         />
         <button onClick={handleAddTask}>Add Task</button>
       </div>
-
+       
       <div className="task-container">
         {tasks.length === 0 ? (
           <p>No tasks yet.</p>
@@ -95,11 +97,16 @@ function Dashboard() {
                         )}
 
               <div className="task-actions">
-                <button onClick={() => toggleStatus(task)}>
-                  {task.status === "pending"
-                    ? "Mark Completed"
-                    : "Mark Pending"}
-                </button>
+                <select
+                  value={task.status}
+                  onChange={(e) =>
+                    updateTaskStatus(task._id, e.target.value).then(loadTasks)
+                  }
+                >
+                  <option value="pending">Pending</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                </select>
 
                 <button
                   className="delete-btn"
@@ -108,10 +115,10 @@ function Dashboard() {
                   Delete
                 </button>
               </div>
+             <span className={`status-badge status-${task.status}`}>
+                 {task.status}
+             </span>
 
-              <span className={`status ${task.status}`}>
-                {task.status}
-              </span>
             </div>
           ))
         )}

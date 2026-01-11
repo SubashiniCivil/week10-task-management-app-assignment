@@ -130,3 +130,39 @@
   opacity: 0.7;
   margin-top: 4px;
 }
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: 6px;
+  text-transform: capitalize;
+}
+
+.status-pending {
+  background-color: #ff9800;
+  color: white;
+}
+
+.status-in-progress {
+  background-color: #2196f3;
+  color: white;
+}
+
+.status-completed {
+  background-color: #4caf50;
+  color: white;
+}
+
+.error-text {
+  color: #f1f1ea;
+  background: rgba(255, 82, 82, 0.1);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+

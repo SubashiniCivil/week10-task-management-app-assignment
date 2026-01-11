@@ -1,3 +1,5 @@
+const mongoose = require("mongoose");
+
 const express = require("express");
 const Task = require("../models/Task");
 const { protect } = require("../middleware/authMiddleware");
@@ -5,24 +7,36 @@ const { protect } = require("../middleware/authMiddleware");
 const router = express.Router();
 
 // CREATE TASK
-router.post("/", protect, async (req, res) => {
+router.post("/", protect, async (req, res,next) => {
   try {
     const { title, description } = req.body;
 
-    if (!title) {
-      return res.status(400).json({ message: "Title is required" });
+    if (!title || title.trim().length < 3) {
+      return res.status(400).json({
+        message: "Title is required and must be at least 3 characters",
+      });
+    }
+
+    if (description && description.length < 3) {
+      return res.status(400).json({
+        message: "Description must be at least 3 characters",
+      });
     }
 
     const task = await Task.create({
-      title,
-      description,
+      title: title.trim(),
+      description: description?.trim() || "",
       user: req.user.id,
     });
 
-    res.status(201).json(task);
+    res.status(201).json({
+      message: "Task created successfully",
+      task,
+    });
   } catch (error) {
-    res.status(500).json({ message: "Server error" });
-  }
+  next(error);
+}
+
 });
 
 
@@ -44,27 +58,74 @@ router.get("/", protect, async (req, res) => {
 });
 
 
-
-// UPDATE TASK
-router.put("/:id", protect, async (req, res) => {
+//UPDATE TASK
+router.put("/:id", protect, async (req, res,next) => {
   try {
+    const { title, description } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+       res.status(400);
+       return next(new Error("Invalid task ID"));
+    }
+
     const task = await Task.findById(req.params.id);
 
     if (!task) {
       return res.status(404).json({ message: "Task not found" });
     }
 
-    // User can update only own task (admin can update all)
+    // Ownership enforcement
     if (req.user.role !== "admin" && task.user.toString() !== req.user.id) {
-      return res.status(403).json({ message: "Not authorized" });
+      return res.status(403).json({
+        message: "You are not allowed to update this task",
+      });
     }
 
-    task.title = req.body.title || task.title;
-    task.description = req.body.description || task.description;
-    task.status = req.body.status || task.status;
+    if (title && title.length < 3) {
+      return res.status(400).json({
+        message: "Title must be at least 3 characters",
+      });
+    }
 
-    const updatedTask = await task.save();
-    res.json(updatedTask);
+    task.title = title ?? task.title;
+    task.description = description ?? task.description;
+
+    await task.save();
+
+    res.json({ message: "Task updated successfully", task });
+  } catch (error) {
+     next(error);
+}
+
+});
+
+
+// UPDATE TASK STATUS (Dedicated API)
+router.patch("/:id/status", protect, async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (!["pending", "in-progress", "completed"].includes(status)) {
+      return res.status(400).json({
+        message: "Invalid status value",
+      });
+    }
+
+    const task = await Task.findById(req.params.id);
+
+    if (!task) {
+      return res.status(404).json({ message: "Task not found" });
+    }
+
+    // Ownership check
+    if (req.user.role !== "admin" && task.user.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Unauthorized access" });
+    }
+
+    task.status = status;
+    await task.save();
+
+    res.json({ message: "Status updated successfully", task });
   } catch (error) {
     res.status(500).json({ message: "Server error" });
   }
